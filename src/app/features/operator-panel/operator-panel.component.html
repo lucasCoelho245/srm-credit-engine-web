@@ -1,0 +1,166 @@
+<div class="panel-container">
+  <div class="panel-header">
+    <mat-icon color="primary">receipt_long</mat-icon>
+    <div>
+      <h1>Painel do Operador</h1>
+      <p>Simule o deságio em tempo real e liquide recebíveis do FIDC</p>
+    </div>
+  </div>
+
+  <div class="panel-layout">
+    <mat-card appearance="outlined" class="form-card">
+      <mat-card-header>
+        <mat-card-title>Dados do Recebível</mat-card-title>
+        <mat-card-subtitle>Preencha os campos para simular automaticamente</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="form" class="form-grid" autocomplete="off">
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Cedente (Empresa)</mat-label>
+            <mat-icon matPrefix>business</mat-icon>
+            <input matInput formControlName="cedente" placeholder="Ex: Petrobras S.A." />
+            @if (form.get('cedente')?.invalid && form.get('cedente')?.touched) {
+              <mat-error>{{ getErrorMessage(form.get('cedente'), 'Cedente') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Valor de Face</mat-label>
+            <mat-icon matPrefix>attach_money</mat-icon>
+            <input matInput type="number" formControlName="faceValue"
+                   placeholder="Ex: 10000.00" min="0.01" step="0.01" />
+            @if (form.get('faceValue')?.invalid && form.get('faceValue')?.touched) {
+              <mat-error>{{ getErrorMessage(form.get('faceValue'), 'Valor de face') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Taxa Base Mensal</mat-label>
+            <mat-icon matPrefix>percent</mat-icon>
+            <input matInput type="number" formControlName="baseRate"
+                   placeholder="Ex: 0.0100 (= 1%)" min="0" [max]="baseRateMax" step="0.0001" />
+            <mat-hint>Ex: CDI mensal — 0.0100 = 1% a.m.</mat-hint>
+            @if (form.get('baseRate')?.invalid && form.get('baseRate')?.touched) {
+              <mat-error>{{ getErrorMessage(form.get('baseRate'), 'Taxa base') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Prazo (meses)</mat-label>
+            <mat-icon matPrefix>schedule</mat-icon>
+            <input matInput type="number" formControlName="termMonths"
+                   placeholder="Ex: 3" min="1" max="360" step="1" />
+            @if (form.get('termMonths')?.invalid && form.get('termMonths')?.touched) {
+              <mat-error>{{ getErrorMessage(form.get('termMonths'), 'Prazo') }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Tipo de Recebível</mat-label>
+            <mat-icon matPrefix>category</mat-icon>
+            <mat-select formControlName="productTypeId">
+              @for (pt of productTypes(); track pt.id) {
+                <mat-option [value]="pt.id">
+                  {{ pt.name }}
+                  <small style="color:#888; margin-left:8px">
+                    (spread: {{ pt.spreadMonthly * 100 | number:'1.2-2' }}% a.m.)
+                  </small>
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.get('productTypeId')?.invalid && form.get('productTypeId')?.touched) {
+              <mat-error>Tipo de recebível é obrigatório</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Moeda do Título</mat-label>
+            <mat-icon matPrefix>flag</mat-icon>
+            <mat-select formControlName="titleCurrencyId">
+              @for (c of currencies(); track c.id) {
+                <mat-option [value]="c.id">{{ c.code }} — {{ c.name }}</mat-option>
+              }
+            </mat-select>
+            @if (form.get('titleCurrencyId')?.invalid && form.get('titleCurrencyId')?.touched) {
+              <mat-error>Moeda do título é obrigatória</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Moeda de Pagamento</mat-label>
+            <mat-icon matPrefix>currency_exchange</mat-icon>
+            <mat-select formControlName="paymentCurrencyId">
+              @for (c of currencies(); track c.id) {
+                <mat-option [value]="c.id">{{ c.code }} — {{ c.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>Diferente da moeda do título = cross-currency</mat-hint>
+            @if (form.get('paymentCurrencyId')?.invalid && form.get('paymentCurrencyId')?.touched) {
+              <mat-error>Moeda de pagamento é obrigatória</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data de Vencimento</mat-label>
+            <mat-icon matPrefix>event</mat-icon>
+            <input matInput [matDatepicker]="picker" formControlName="dueDate"
+                   [min]="minDate" placeholder="DD/MM/AAAA" />
+            <mat-datepicker-toggle matIconSuffix [for]="picker" />
+            <mat-datepicker #picker />
+            @if (form.get('dueDate')?.invalid && form.get('dueDate')?.touched) {
+              <mat-error>Data de vencimento é obrigatória e deve ser futura</mat-error>
+            }
+          </mat-form-field>
+
+        </form>
+
+        @if (errorMessage()) {
+          <div class="error-banner">
+            <mat-icon>error_outline</mat-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+      </mat-card-content>
+
+      <mat-card-actions class="form-actions">
+        <button mat-stroked-button color="primary" type="button" (click)="onFillDemo()">
+          <mat-icon>auto_fix_high</mat-icon> Preencher demo
+        </button>
+        <span class="action-spacer"></span>
+        <button mat-stroked-button type="button" (click)="onReset()">
+          <mat-icon>refresh</mat-icon> Limpar
+        </button>
+        <button mat-flat-button color="primary" type="button"
+                (click)="onLiquidate()"
+                [disabled]="form.invalid || isLiquidating()">
+          @if (isLiquidating()) {
+            <mat-spinner diameter="20" style="display:inline-block; margin-right:8px" />
+          } @else {
+            <mat-icon>check_circle</mat-icon>
+          }
+          Liquidar Recebível
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+    <div class="preview-section">
+      @if (isSimulating()) {
+        <div class="simulating-indicator">
+          <mat-spinner diameter="32" />
+          <span>Calculando deságio...</span>
+        </div>
+      }
+      <srm-simulation-preview [result]="simulation()" />
+
+      @if (!simulation() && !isSimulating()) {
+        <div class="empty-preview">
+          <mat-icon>calculate</mat-icon>
+          <p>Preencha os campos numéricos para ver o preview do deságio em tempo real.</p>
+          <small>A simulação ocorre automaticamente, sem salvar dados.</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>

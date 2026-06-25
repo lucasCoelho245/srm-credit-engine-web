@@ -1,0 +1,39 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$srm-primary: mat.define-palette(mat.$indigo-palette, 800);
+$srm-accent:  mat.define-palette(mat.$blue-palette, 600);
+$srm-warn:    mat.define-palette(mat.$red-palette);
+
+$srm-theme: mat.define-light-theme((
+  color: (primary: $srm-primary, accent: $srm-accent, warn: $srm-warn),
+  typography: mat.define-typography-config(),
+  density: 0
+));
+
+@include mat.all-component-themes($srm-theme);
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+  background: #f5f6fa;
+  color: #212121;
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+}
+
+.mat-mdc-card {
+  border-radius: 8px !important;
+}
+
+.error-snack {
+  background: #c62828;
+  color: white;
+}
