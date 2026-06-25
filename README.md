@@ -2,6 +2,9 @@
 
 Aplicação Angular para simular deságio, liquidar recebíveis, consultar transações e manter taxas de câmbio.
 
+Repositório da interface web do projeto SRM Credit Engine. A API fica separada
+em `srm-credit-engine-api`.
+
 ## Requisitos
 
 - Node.js
