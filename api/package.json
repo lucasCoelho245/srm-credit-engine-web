@@ -1,0 +1,10 @@
+{
+  "name": "srm-credit-engine-api-functions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "@azure/functions": "^4.7.2"
+  },
+  "devDependencies": {}
+}
